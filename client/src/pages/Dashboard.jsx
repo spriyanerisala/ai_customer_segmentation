@@ -15,9 +15,6 @@ function Dashboard() {
 
   const fileInputRef = useRef(null)
 
-  // =========================
-  // LOAD DEFAULT DATA
-  // =========================
   useEffect(() => {
     axios.get(`${API_URL}/clusters`)
       .then((res) => {
@@ -27,9 +24,7 @@ function Dashboard() {
       .catch((err) => console.log(err))
   }, [])
 
-  // =========================
-  // UPLOAD FILE
-  // =========================
+
   const handleUpload = async () => {
 
     if (!file) {
@@ -63,9 +58,6 @@ function Dashboard() {
     setLoading(false)
   }
 
-  // =========================
-  // CLEAR DATA
-  // =========================
   const handleClear = () => {
     setCustomers([])
     setFile(null)
@@ -76,14 +68,10 @@ function Dashboard() {
     }
   }
 
-  // =========================
-  // SAFE DATA
-  // =========================
+
   const safeCustomers = Array.isArray(customers) ? customers : []
 
-  // =========================
-  // FILTERS
-  // =========================
+
   const highSpenders = safeCustomers.filter(
     customer => customer['Spending Score (1-100)'] > 70
   )
@@ -111,12 +99,11 @@ function Dashboard() {
   return (
     <div className="p-10 bg-gray-100 min-h-screen">
 
-      {/* HEADER */}
+  
       <h1 className="text-4xl font-bold mb-6">
         Customer Analytics Dashboard
       </h1>
 
-      {/* UPLOAD SECTION */}
       <div className="bg-white p-6 rounded-2xl shadow mb-8 flex gap-4 items-center">
 
         <input
@@ -133,7 +120,7 @@ function Dashboard() {
           {loading ? "Processing..." : "Upload CSV"}
         </button>
 
-        {/* CLEAR BUTTON */}
+     
         <button
           onClick={handleClear}
           className="bg-gray-600 text-white px-6 py-2 rounded-xl hover:bg-gray-700"
@@ -143,7 +130,7 @@ function Dashboard() {
 
       </div>
 
-      {/* SUMMARY CARDS */}
+   
       <div className="grid grid-cols-1 md:grid-cols-4 gap-6 mb-10">
 
         <div className="bg-blue-500 text-white p-6 rounded-2xl shadow-xl">
@@ -168,12 +155,12 @@ function Dashboard() {
 
       </div>
 
-      {/* CHART */}
+    
       <div className="mb-10">
         <ClusterChart customers={safeCustomers} />
       </div>
 
-      {/* CATEGORY BUTTONS */}
+      
       <div className="flex gap-4 mb-8 flex-wrap">
 
         <button

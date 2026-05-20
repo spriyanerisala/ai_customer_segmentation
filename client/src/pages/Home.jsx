@@ -2,7 +2,7 @@ function Home() {
   return (
     <div className="min-h-screen bg-gradient-to-br from-blue-50 via-white to-purple-50 flex flex-col items-center justify-center px-6">
 
-      {/* HERO SECTION */}
+    
       <div className="text-center max-w-3xl">
 
         <h1 className="text-5xl font-bold text-blue-700 mb-6">
@@ -21,7 +21,7 @@ function Home() {
 
       </div>
 
-      {/* FEATURES */}
+     
       <div className="grid md:grid-cols-3 gap-6 mt-12 max-w-5xl w-full">
 
         <div className="bg-white p-6 rounded-2xl shadow hover:shadow-lg transition text-center">
@@ -53,7 +53,7 @@ function Home() {
 
       </div>
 
-      {/* FOOTER NOTE */}
+ 
       <div className="mt-16 text-gray-400 text-sm">
         Powered by Machine Learning • K-Means Clustering • React + Flask
       </div>
