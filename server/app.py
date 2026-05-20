@@ -1,43 +1,123 @@
-from flask import Flask, jsonify
+from flask import Flask, request, jsonify
 from flask_cors import CORS
-
+import numpy as np
 import pandas as pd
 import joblib
-
-from sklearn.preprocessing import StandardScaler
+import os
 
 app = Flask(__name__)
+CORS(app)  # allow React frontend
 
-CORS(app)
+# =========================
+# LOAD MODEL + SCALER
+# =========================
+MODEL_PATH = "models/kmeans_model.pkl"
+SCALER_PATH = "models/scaler.pkl"
 
-# Load dataset
+model = joblib.load(MODEL_PATH)
+scaler = joblib.load(SCALER_PATH)
 
-df = pd.read_csv('./dataset/Mall_Customers.csv')
+# Store uploaded results in memory (simple approach)
+customer_data = []
 
-# Features
+# =========================
+# HOME ROUTE
+# =========================
+@app.route("/")
+def home():
+    return jsonify({
+        "message": "AI Customer Segmentation API Running"
+    })
 
-X = df[['Age', 'Annual Income (k$)', 'Spending Score (1-100)']]
+# =========================
+# SINGLE PREDICTION
+# =========================
+@app.route("/predict", methods=["POST"])
+def predict():
+    try:
+        data = request.json
 
-# Scaling
+        age = data["age"]
+        income = data["income"]
+        score = data["score"]
 
-scaler = StandardScaler()
-X_scaled = scaler.fit_transform(X)
+        input_data = np.array([[age, income, score]])
+        scaled = scaler.transform(input_data)
 
-# Load model
+        cluster = model.predict(scaled)[0]
 
-model = joblib.load('models/kmeans_model.pkl')
+        labels = {
+            0: "Low Value Customer",
+            1: "Medium Value Customer",
+            2: "High Value Customer",
+            3: "Careful Customer",
+            4: "Target Customer"
+        }
 
-# Predict clusters
+        return jsonify({
+            "cluster": int(cluster),
+            "label": labels.get(cluster, "Unknown")
+        })
 
-clusters = model.predict(X_scaled)
-df['Cluster'] = clusters
+    except Exception as e:
+        return jsonify({"error": str(e)}), 500
 
-@app.route('/clusters', methods=['GET'])
+
+# =========================
+# CSV UPLOAD + CLUSTERING
+# =========================
+@app.route("/upload", methods=["POST"])
+def upload_file():
+    try:
+        file = request.files["file"]
+
+        if not file:
+            return jsonify({"error": "No file uploaded"}), 400
+
+        df = pd.read_csv(file)
+
+        required_cols = [
+            "Age",
+            "Annual Income (k$)",
+            "Spending Score (1-100)"
+        ]
+
+        if not all(col in df.columns for col in required_cols):
+            return jsonify({
+                "error": f"CSV must contain columns: {required_cols}"
+            }), 400
+
+        X = df[required_cols]
+
+        scaled = scaler.transform(X)
+        clusters = model.predict(scaled)
+
+        df["Cluster"] = clusters
+
+        global customer_data
+        customer_data = df.to_dict(orient="records")
+
+        return jsonify({
+            "message": "File processed successfully",
+            "result": customer_data
+        })
+
+    except Exception as e:
+        return jsonify({"error": str(e)}), 500
+
+
+# =========================
+# GET ALL CUSTOMERS (for dashboard)
+# =========================
+@app.route("/clusters", methods=["GET"])
 def get_clusters():
+    return jsonify({
+        "result": customer_data
+    })
 
-    data = df.to_dict(orient='records')
 
-    return jsonify(data)
-
-if __name__ == '__main__':
-    app.run(debug=True,port=5000)
+# =========================
+# RUN SERVER
+# =========================
+if __name__ == "__main__":
+    app.run(debug=True, port=5000)
